@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moonlight Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Moonlight is a Minecraft launcher and client rewritten in Rust. 0.18 s cold start to library, with Fabric, Forge, Quilt, NeoForge and OptiFine support.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ede8de' d='M21.69 8.01A16 16 0 1 0 37.27 28.77A13 13 0 0 1 21.69 8.01Z'/%3E%3Ccircle cx='33.5' cy='25.5' r='2.2' fill='%23ede8de'/%3E%3C/svg%3E">
+<script>
+(function(){var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+window.introQ=rm?null:[];window.onIntro=function(f){window.introQ?introQ.push(f):f()};
+if(!rm)document.documentElement.classList.add("intro-on");})();
+</script>
+<style>
+/* ---------------------------------------------------------------------
+   Moonlight single-link landing page
+   Everything on this page derives from ONE link set below (see JS CONFIG).
+
+   Direction: precise, dry, nocturnal. Ink ramp, bone as the brand color
+   (the moon in the logo), one ember accent used rarely. The richness
+   lives in two places: the night sky behind the headline and the
+   benchmark table. Everything else stays quiet.
+--------------------------------------------------------------------- */
+:root{
+  /* ink ramp */
+  --bg:#08090e; --page:#0b0d14; --card:#11141c; --raised:#1a1e28; --hover:#151922;
+  --hair:rgba(237,232,222,.09);
+  /* text roles */
+  --text:#ede8de; --sub:#a3a9b8; --muted:#7a8296;
+  /* brand + accent */
+  --bone:#ebe7de; --bone-hv:#f6f2ea; --bone-tx:#191510;
+  --ember:#e2813a;
+  /* radius */
+  --r-sm:6px; --r-ctl:10px; --r-row:12px; --r-card:16px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-padding-top:64px;color-scheme:dark}
+body{
+  background:var(--bg);font-family:var(--sans);
+  color:var(--text);font-size:15px;line-height:24px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 32px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:40;background:var(--bg);
+    border-bottom:1px solid var(--hair)}
+.nav-in{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;
+       line-height:24px}
+.brand svg{width:24px;height:24px;flex:none;fill:var(--text)}
+.brand .v{font-family:var(--mono);font-size:12px;line-height:16px;
+          font-weight:400;color:var(--muted);margin-left:4px}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:4px}
+.nav-links a{display:inline-flex;align-items:center;height:36px;padding:0 12px;
+             border-radius:8px;color:var(--sub);font-size:14px;line-height:20px;
+             transition:background-color .14s var(--ease),color .14s var(--ease)}
+.nav-links a:hover{background:var(--hover);color:var(--text)}
+.nav-links a.dl-pill{background:var(--bone);color:var(--bone-tx);
+                     font-weight:500;padding:0 16px;margin-left:8px}
+.nav-links a.dl-pill:hover{background:var(--bone-hv);color:var(--bone-tx)}
+.menu-btn{display:none;align-items:center;justify-content:center;width:36px;
+          height:36px;background:none;border:1px solid var(--hair);
+          border-radius:8px;color:var(--sub);cursor:pointer;
+          transition:background-color .14s var(--ease),color .14s var(--ease)}
+.menu-btn:hover{background:var(--hover);color:var(--text)}
+.menu-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;
+              fill:none;stroke-linecap:round}
+.menu-panel{display:none;position:absolute;top:100%;left:0;right:0;
+            background:var(--card);border-bottom:1px solid var(--hair);
+            padding:8px 20px 16px}
+.menu-panel.open{display:block;animation:rise .16s var(--ease) both}
+.menu-panel a{display:flex;align-items:center;height:44px;color:var(--sub);
+              font-size:15px;border-top:1px solid var(--hair)}
+.menu-panel a:first-child{border-top:none}
+.menu-panel a:hover{color:var(--text)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;
+      min-height:calc(100svh - 64px);overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero-main{flex:1;display:flex;flex-direction:column;justify-content:center;
+           padding-top:96px;padding-bottom:48px}
+.kicker{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--sub)}
+h1{font-size:clamp(40px,5.4vw,68px);line-height:1.04;font-weight:500;
+   letter-spacing:-.03em;margin-top:16px;max-width:18ch;text-wrap:balance}
+h1 .fig{color:var(--ember);white-space:nowrap}
+.lede{margin-top:24px;max-width:36rem;color:var(--sub);font-size:18px;
+      line-height:28px}
+.cta-row{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+     height:48px;padding:0 24px;border-radius:var(--r-ctl);font-weight:500;
+     font-size:15px;line-height:20px;border:1px solid transparent;cursor:pointer;
+     transition:background-color .14s var(--ease),border-color .14s var(--ease),
+                transform .14s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--bone);color:var(--bone-tx)}
+.btn-primary:hover{background:var(--bone-hv)}
+.btn-ghost{background:var(--raised);color:var(--text);border-color:var(--hair)}
+.btn-ghost:hover{background:var(--hover);border-color:rgba(237,232,222,.16)}
+.win-note{margin-top:16px;font-family:var(--mono);font-size:12px;line-height:16px;
+          color:var(--muted)}
+
+/* stat strip: label, figure, comparison */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+       padding-bottom:56px}
+.stat{background:var(--card);border:1px solid var(--hair);
+      border-radius:var(--r-card);padding:20px}
+.stat .lab{display:block;font-size:13px;line-height:20px;color:var(--sub)}
+.stat b{display:block;margin-top:8px;font-family:var(--mono);font-size:32px;
+        line-height:32px;font-weight:500;font-variant-numeric:tabular-nums}
+.stat b small{font-size:14px;line-height:20px;font-weight:400;color:var(--muted);
+              margin-left:4px}
+.stat .cmp{display:block;margin-top:12px;font-family:var(--mono);font-size:12px;
+           line-height:16px;color:var(--muted)}
+
+/* one short fade and rise on load, small stagger */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+
+/* ---------- sections ---------- */
+section{padding:96px 0}
+section.alt{background:var(--page);border-block:1px solid var(--hair)}
+.sec-head{max-width:60ch}
+.sec-kicker{font-family:var(--mono);font-size:12px;line-height:16px;
+            color:var(--muted)}
+h2{font-size:clamp(28px,3.2vw,36px);font-weight:500;letter-spacing:-.01em;
+   line-height:1.15;margin-top:12px;text-wrap:balance}
+.sec-sub{color:var(--sub);margin-top:16px;font-size:15px;line-height:24px}
+
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--hair);
+      border-radius:var(--r-card);padding:24px}
+.card h3{font-size:16px;line-height:24px;font-weight:500;display:flex;gap:8px;
+         align-items:center}
+.card h3 svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.5;
+             fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card p{color:var(--sub);font-size:14px;line-height:22px;margin-top:12px}
+p,.sec-sub{text-wrap:pretty}
+code{font-family:var(--mono);font-size:13px;background:var(--raised);
+     padding:2px 6px;border-radius:var(--r-sm)}
+
+/* loaders */
+.loaders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:48px}
+.loader{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+        background:var(--card);border:1px solid var(--hair);
+        border-radius:var(--r-row);padding:12px 16px}
+.loader b{font-weight:500;font-size:14px;line-height:20px}
+.loader span{font-family:var(--mono);font-size:12px;line-height:16px;
+             color:var(--muted);text-align:right}
+
+/* bench table: the data moment */
+.bench{margin-top:48px;background:var(--card);border:1px solid var(--hair);
+       border-radius:var(--r-card);overflow:hidden}
+.bench-scroll{overflow-x:auto}
+.bench table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.bench th,.bench td{text-align:left;padding:12px 20px}
+.bench thead th{color:var(--muted);font-weight:400;font-size:12px;line-height:16px;
+                font-family:var(--mono);border-bottom:1px solid var(--hair)}
+.bench thead th.us{color:var(--text)}
+.bench tbody tr{transition:background-color .14s var(--ease)}
+.bench tbody tr:hover{background:var(--hover)}
+.bench tbody tr+tr{border-top:1px solid var(--hair)}
+.bench td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;
+              color:var(--muted);white-space:nowrap;width:22%}
+.bench td.best{color:var(--text);font-weight:500}
+.bench th:nth-child(n+2){width:22%}
+.bench-foot{padding:12px 20px;color:var(--muted);font-size:12px;line-height:16px;
+            border-top:1px solid var(--hair);font-family:var(--mono)}
+
+/* builds */
+.versions{display:flex;flex-direction:column;gap:8px;margin-top:48px}
+.vrow{display:grid;grid-template-columns:18px 1fr auto 18px;align-items:center;
+      gap:16px;background:var(--card);border:1px solid var(--hair);
+      border-radius:var(--r-row);padding:16px 20px;
+      transition:background-color .14s var(--ease)}
+.vrow:hover{background:var(--hover)}
+.vrow .mark{display:flex;justify-content:center;color:var(--muted)}
+.vrow .mark i{width:4px;height:4px;border-radius:50%;background:currentColor;
+              opacity:.6}
+.vrow .mark svg{width:18px;height:18px;fill:var(--ember)}
+.vtxt{display:block}
+.vname{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;
+       line-height:20px}
+.vtag{font-family:var(--mono);font-size:12px;line-height:16px;font-weight:400;
+      color:var(--sub)}
+.vmeta{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;
+       line-height:16px;color:var(--muted)}
+.vsize{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--sub);
+       font-variant-numeric:tabular-nums}
+.vrow .dl{width:18px;height:18px;stroke:var(--muted);stroke-width:1.5;fill:none;
+          stroke-linecap:round;stroke-linejoin:round;
+          transition:stroke .14s var(--ease)}
+.vrow:hover .dl{stroke:var(--text)}
+
+/* two-column sections */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px;
+       align-items:start}
+.split .sec-head{max-width:none}
+
+/* release notes */
+.t-item{display:grid;grid-template-columns:112px 1fr;gap:24px;padding:20px 0;
+        border-top:1px solid var(--hair)}
+.t-item:last-child{border-bottom:1px solid var(--hair)}
+.t-date{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--muted);
+        padding-top:4px}
+.t-body b{font-weight:500}
+.t-body p{color:var(--sub);font-size:14px;line-height:22px;margin-top:4px}
+
+/* faq */
+details{border-top:1px solid var(--hair);padding:20px 0}
+details:last-child{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:500;font-size:15px;line-height:24px;
+        list-style:none;display:flex;justify-content:space-between;
+        align-items:center;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:16px;text-align:center;
+               color:var(--muted);font-family:var(--mono);font-size:18px;
+               line-height:24px}
+details[open] summary::after{content:"–"}
+details p{color:var(--sub);font-size:14px;line-height:22px;margin-top:12px;
+          max-width:60ch}
+
+/* final cta */
+.final-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;
+            align-items:end}
+.final h2{max-width:20ch}
+.final .lede{max-width:36rem}
+.final-cta{display:flex;flex-direction:column;align-items:flex-start}
+.hash-note{font-family:var(--mono);font-size:12px;line-height:16px;
+           color:var(--muted);margin-top:16px}
+
+footer{padding:32px 0 48px;color:var(--muted);font-size:13px;line-height:20px}
+.foot-in{display:flex;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.foot-links a{transition:color .14s var(--ease)}
+.foot-links a:hover{color:var(--sub)}
+
+
+/* ---------- life: motion + interaction layer ---------- */
+#prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;
+      transform:scaleX(0);background:linear-gradient(90deg,var(--bone),var(--ember));pointer-events:none}
+.js .rv{opacity:0;translate:0 22px;
+        transition:opacity .7s var(--ease),translate .7s var(--ease),transform .25s var(--ease),
+                   background-color .14s var(--ease),border-color .25s var(--ease)}
+.js .rv.in{opacity:1;translate:none}
+.card,.stat,.loader{position:relative;transition:transform .25s var(--ease),border-color .25s var(--ease),translate .25s var(--ease)}
+.card::before,.stat::before,.loader::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(237,232,222,.08),transparent 70%)}
+.card:hover::before,.stat:hover::before,.loader:hover::before{opacity:1}
+.card:hover{transform:translateY(-3px);border-color:rgba(237,232,222,.18)}
+.stat:hover{translate:0 -3px;border-color:rgba(237,232,222,.18)}
+.card h3 svg{transition:stroke .2s,transform .4s var(--ease)}
+.card:hover h3 svg{stroke:var(--ember);transform:rotate(-8deg) scale(1.15)}
+.btn-primary,.nav-links a.dl-pill{position:relative;overflow:hidden}
+.btn-primary::after,.dl-pill::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  translate:-120% 0;transition:translate .6s var(--ease)}
+.btn-primary:hover::after,.dl-pill:hover::after{translate:120% 0}
+.btn-primary:hover{transform:translateY(-2px)}
+.fig{cursor:pointer;text-shadow:0 0 0 rgba(226,129,58,0);transition:text-shadow .3s}
+.fig:hover{text-shadow:0 0 24px rgba(226,129,58,.55)}
+.loader{cursor:pointer;user-select:none}
+.loader:hover{transform:translateY(-3px);border-color:rgba(237,232,222,.18)}
+.loader.on{border-color:var(--ember)}
+.loader.on b::after{content:" ✓";color:var(--ember)}
+.vrow{transition:background-color .14s var(--ease),transform .25s var(--ease),border-color .25s}
+.vrow:hover{transform:translateX(6px);border-color:rgba(237,232,222,.18)}
+.vrow:hover .dl{animation:bob .7s ease-in-out infinite}
+.vrow.latest .mark svg{animation:pulse 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 3px}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 6px rgba(226,129,58,.8));scale:1.12}}
+details[open] p{animation:rise .35s var(--ease) both}
+summary{transition:color .14s}summary:hover{color:var(--bone-hv)}
+.t-item{transition:background-color .2s,padding-left .25s var(--ease)}
+.t-item:hover{padding-left:12px;background:var(--hover)}
+/* race */
+.race{margin-top:48px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-card);padding:20px}
+.race-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.race-top b{font-weight:500}
+.race-top .btn{height:40px;padding:0 16px}
+.lane{display:grid;grid-template-columns:120px 1fr 64px;gap:12px;align-items:center;margin-top:16px;font-size:13px}
+.lane span{color:var(--sub)}
+.lane em{font-style:normal;font-family:var(--mono);font-size:12px;text-align:right;
+         font-variant-numeric:tabular-nums;color:var(--muted)}
+.lane.done em{color:var(--ember)}
+.track{height:10px;border-radius:99px;background:var(--raised);overflow:hidden}
+.bar{display:block;height:100%;width:0;border-radius:99px;background:var(--muted)}
+.bar.us{background:var(--bone)}
+.race-note{margin-top:16px;font-family:var(--mono);font-size:12px;line-height:16px;color:var(--muted);min-height:16px}
+@media(max-width:720px){.lane{grid-template-columns:84px 1fr 56px}}
+@media(prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;translate:none;transition:none}
+  .vrow:hover .dl,.vrow.latest .mark svg{animation:none}
+  details[open] p{animation:none}
+}
+
+
+/* ---------- playground, marquee, toasts ---------- */
+.marq{overflow:hidden;border-bottom:1px solid var(--hair);background:var(--page);padding:14px 0}
+.mq{display:flex;gap:40px;width:max-content;animation:mq 32s linear infinite;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mq span::after{content:"✦";margin-left:40px;color:var(--ember)}
+.marq:hover .mq{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.pg{margin-top:40px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-card);overflow:hidden}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--hair);overflow-x:auto}
+.tabs button{flex:none;height:36px;padding:0 16px;border-radius:8px;border:0;background:none;color:var(--sub);
+  font:500 14px var(--sans);cursor:pointer;transition:background-color .14s,color .14s}
+.tabs button:hover{background:var(--hover);color:var(--text)}
+.tabs button.on{background:var(--bone);color:var(--bone-tx)}
+.pane{display:none;padding:24px}.pane.on{display:block;animation:rise .35s var(--ease) both}
+.pane>p{color:var(--sub);font-size:14px;margin-bottom:16px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chip{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--hair);background:var(--raised);
+  color:var(--sub);font:13px var(--sans);cursor:pointer;transition:all .15s var(--ease)}
+.chip:hover{color:var(--text);transform:translateY(-1px)}
+.chip.on{border-color:var(--ember);color:var(--text)}
+select{height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--hair);background:var(--raised);color:var(--text);font:13px var(--mono)}
+.term{background:#07080c;border:1px solid var(--hair);border-radius:12px;padding:16px;min-height:236px;max-height:236px;
+  overflow:auto;font:13px/22px var(--mono);color:var(--sub)}
+.term div{animation:rise .25s var(--ease) both}
+.term s{text-decoration:none;color:var(--ember);margin-right:8px}
+.term:empty::before{content:"$ waiting for launch…";color:var(--muted)}
+.pbar{height:3px;background:var(--raised);border-radius:9px;margin-top:12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bone),var(--ember))}
+.rx{width:100%;min-height:220px;border-radius:14px;border:1px solid var(--hair);background:var(--raised);color:var(--text);
+  cursor:pointer;font:500 22px var(--sans);padding:24px;transition:background-color .1s;text-wrap:balance}
+.rx.wait{background:#1b1220;border-color:#5a3a6a}
+.rx.go{background:var(--ember);color:#1a0e04;border-color:var(--ember)}
+.mrow{display:grid;grid-template-columns:120px 1fr 90px;gap:12px;align-items:center;margin-top:14px;font-size:13px}
+.mrow em{font:normal 12px var(--mono);text-align:right;color:var(--text)}
+.mrow .bar{transition:width .25s var(--ease)}
+input[type=range]{accent-color:var(--ember);flex:1;min-width:160px}
+.mx{font:500 28px var(--mono);margin-top:16px;color:var(--ember)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:100;translate:-50% 20px;opacity:0;pointer-events:none;
+  background:var(--raised);border:1px solid var(--ember);border-radius:99px;padding:10px 18px;font-size:13px;
+  max-width:92vw;transition:all .4s var(--ease);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;translate:-50% 0}
+.ach{position:fixed;right:16px;bottom:16px;z-index:90;height:36px;padding:0 14px;border-radius:99px;
+  border:1px solid var(--hair);background:var(--card);color:var(--sub);font:12px var(--mono);cursor:pointer}
+.ach:hover{border-color:var(--ember);color:var(--text)}
+@media(max-width:720px){.mrow{grid-template-columns:84px 1fr 76px}}
+@media(prefers-reduced-motion:reduce){.mq{animation:none}.pane.on,.term div{animation:none}}
+
+
+/* ---------- the fold: 3D scene, aurora, headline ---------- */
+.aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:46vw;height:46vw;right:-8vw;top:-10vw;background:radial-gradient(closest-side,rgba(226,129,58,.26),transparent)}
+.aurora i:nth-child(2){width:42vw;height:42vw;left:-12vw;bottom:4vw;background:radial-gradient(closest-side,rgba(86,120,220,.22),transparent);animation-delay:-6s}
+.aurora i:nth-child(3){width:32vw;height:32vw;right:16vw;bottom:-8vw;background:radial-gradient(closest-side,rgba(150,110,230,.2),transparent);animation-delay:-11s}
+@keyframes drift{to{transform:translate(4vw,3vw) scale(1.18)}}
+.kicker::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ember);
+  margin-right:8px;vertical-align:1px;animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(226,129,58,.6)}100%{box-shadow:0 0 0 9px rgba(226,129,58,0)}}
+.w{display:inline-block;animation:wd .9s var(--ease) both;animation-delay:calc(var(--k)*70ms + 150ms)}
+@keyframes wd{from{opacity:0;transform:translateY(.45em) rotateX(-70deg);filter:blur(8px)}}
+h1 .fig{background:linear-gradient(100deg,#e2813a,#ffd0a0 40%,#e2813a 80%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+h1 .fig.w{animation:wd .9s var(--ease) both,shim 5s linear infinite;animation-delay:calc(var(--k)*70ms + 150ms),0s}
+h1 .fig:hover{text-shadow:none;filter:drop-shadow(0 0 14px rgba(226,129,58,.6))}
+@keyframes shim{to{background-position:-200% 0}}
+.hero-main{position:relative}
+.scene{position:absolute;right:32px;top:50%;translate:0 -44%;width:clamp(340px,36vw,470px);
+  perspective:1100px;z-index:1;animation:enter 1.4s var(--ease) .5s both}
+@keyframes enter{from{opacity:0;scale:.88}}
+.float{animation:flt 7s ease-in-out infinite}
+@keyframes flt{50%{translate:0 -12px}}
+.tilt{position:relative;transform-style:preserve-3d;transform:rotateY(-12deg) rotateX(6deg);will-change:transform}
+.scene::after{content:"";position:absolute;left:8%;right:-4%;bottom:-46px;height:36px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(8px);z-index:-1}
+.win{position:relative;border-radius:16px;border:1px solid rgba(237,232,222,.15);overflow:hidden;
+  background:linear-gradient(150deg,#1b1f2b,#0e1118);
+  box-shadow:0 50px 90px -20px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)}
+.win::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(340px circle at var(--sx,30%) var(--sy,0%),rgba(237,232,222,.13),transparent 60%)}
+.ghost{position:absolute;inset:0;border-radius:16px;border:1px solid rgba(237,232,222,.1);background:rgba(20,24,34,.55)}
+.g1{transform:translateZ(-34px) translate(16px,14px)}
+.g2{transform:translateZ(-70px) translate(32px,28px);opacity:.55}
+.wbar{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--hair);font:11px var(--mono);color:var(--muted)}
+.wbar i{width:9px;height:9px;border-radius:50%;background:#2a2f3c}.wbar span{margin:0 auto}
+.wbody{display:grid;grid-template-columns:152px 1fr;min-height:272px}
+.inst{list-style:none;padding:10px;border-right:1px solid var(--hair);display:flex;flex-direction:column;gap:4px}
+.inst li{padding:9px 10px;border-radius:9px;font-size:12px;line-height:16px;color:var(--sub);cursor:pointer;transition:background-color .15s,color .15s}
+.inst li small{display:block;font:10px var(--mono);color:var(--muted)}
+.inst li:hover{background:var(--hover)}
+.inst li.on{background:var(--raised);color:var(--text);box-shadow:inset 2px 0 0 var(--ember)}
+.det{padding:20px;display:flex;flex-direction:column;min-width:0}
+.det h4{font-size:17px;line-height:24px;font-weight:500}
+.det p{font:11px var(--mono);color:var(--muted);margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.mini div{background:#0c0e15;border:1px solid var(--hair);border-radius:9px;padding:8px;font:500 13px var(--mono)}
+.mini small{display:block;font:10px var(--sans);color:var(--muted)}
+.play{margin-top:auto;position:relative;overflow:hidden;height:42px;border-radius:10px;border:0;background:var(--bone);
+  color:var(--bone-tx);font:500 14px var(--sans);cursor:pointer}
+.play i{position:absolute;inset:0;background:var(--ember);transform-origin:0 50%;transform:scaleX(0);opacity:.4}
+.play span{position:relative}
+.fl{position:absolute;padding:10px 14px;border-radius:12px;background:rgba(17,20,28,.88);
+  border:1px solid rgba(237,232,222,.18);box-shadow:0 24px 40px -10px rgba(0,0,0,.7);font:500 20px var(--mono)}
+.fl small{display:block;font:11px var(--sans);color:var(--muted)}
+.f1{left:-38px;top:46px;transform:translateZ(90px)}
+.f2{right:-30px;bottom:48px;transform:translateZ(120px);color:var(--ember)}
+.coin{right:-22px;top:-28px;width:58px;height:58px;padding:12px;border-radius:50%;transform:translateZ(70px);
+  animation:spin 7s linear infinite}
+.coin svg{width:100%;height:100%;fill:var(--bone)}
+@keyframes spin{to{transform:translateZ(70px) rotateY(360deg)}}
+@media(max-width:1080px){.scene{display:none}}
+@media(prefers-reduced-motion:reduce){.aurora i,.float,.coin,.kicker::before,h1 .fig.w{animation:none}.w,.scene{animation:none}}
+
+
+/* ---------- centerpiece: voxel moon (three.js) ---------- */
+.hero-main{z-index:2}
+.stage{position:absolute;right:0;top:0;bottom:200px;width:58%;z-index:0;pointer-events:none;
+  animation:enter 1.6s var(--ease) .3s both}
+.stage canvas{display:block;width:100%;height:100%}
+.stage .hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:11px var(--mono);color:var(--muted);opacity:.7}
+.has3d .scene{display:none}
+@media(max-width:1080px){.stage{width:84%;right:-22%;opacity:.5}}
+@media(max-width:720px){.stage{bottom:auto;height:440px;top:20px;width:110%;right:-30%}}
+
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:1000;overflow:hidden}
+.intro-on{overflow:hidden}
+.intro-on .rise,.intro-on .w,.intro-on h1 .fig.w,.intro-on .stage,.intro-on .scene{animation-play-state:paused}
+#intro .bg{position:absolute;inset:0;background:#08090e}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .flash{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 45%,#fff 0,rgba(255,228,196,.92) 22%,rgba(226,129,58,.35) 48%,transparent 72%)}
+#intro .ring{position:absolute;left:50%;top:45%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+  border:2px solid rgba(255,214,170,.9);opacity:0}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+
+@media(max-width:960px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .loaders{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr;gap:40px}
+  .final-grid{grid-template-columns:1fr;gap:32px}
+}
+@media(max-width:720px){
+  .wrap{padding:0 20px}
+  .nav-links a:not(.dl-pill){display:none}
+  .nav-links a.dl-pill{margin-left:0}
+  .menu-btn{display:inline-flex}
+  .hero{min-height:0}
+  .hero-main{padding-top:64px;padding-bottom:40px}
+  .lede{font-size:17px}
+  .btn{width:100%}
+  .stats{padding-bottom:40px}
+  .stat .lab{min-height:40px}
+  section{padding:64px 0}
+  .grid2,.loaders{grid-template-columns:1fr}
+  .bench th,.bench td{padding:12px 16px}
+  .t-item{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:360px){
+  .brand .v{display:none}
+  .stats{grid-template-columns:1fr}
+  .stat .lab{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .rise,.menu-panel.open{animation:none}
+  .btn:active{transform:none}
+}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><i class="bg"></i><canvas></canvas><i class="flash"></i><i class="ring"></i></div>
+<script>
+(function(){
+  const el=document.getElementById("intro"); if(!window.introQ) return;
+  const cv=el.querySelector("canvas"),g=cv.getContext("2d"),bg=el.querySelector(".bg");
+  const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,cx=w/2,cy=h*.45,FL=520;
+  cv.width=w*dpr; cv.height=h*dpr; g.scale(dpr,dpr);
+  const N=Math.round(Math.min(300,w/4)), rn=Math.random;
+  /* stars fly in from both side edges and converge on the middle */
+  const S=Array.from({length:N},(_,i)=>{const L=i%2===0,d=rn()*120,a=260+rn()*(FL-260-20);
+    return{x0:L?-30:w+30,y0:-h*.1+rn()*h*.7,tx:cx+(rn()-.5)*50,ty:cy+(rn()-.5)*50,d,dur:a-d,e:rn()<.25,wd:.9+rn()*1.8}});
+  let boomed=0;
+  function boom(){
+    if(boomed) return; boomed=1; el.style.pointerEvents="none";
+    document.documentElement.classList.remove("intro-on");
+    const q=window.introQ; window.introQ=null; q.forEach(f=>f());
+    el.querySelector(".flash").animate([{opacity:0},{opacity:1,offset:.22},{opacity:0}],{duration:480,easing:"ease-out"});
+    el.querySelector(".ring").animate([{opacity:1,transform:"scale(.4)"},{opacity:0,transform:"scale(26)"}],{duration:750,easing:"cubic-bezier(.1,.7,.2,1)"});
+    bg.animate([{opacity:1},{opacity:0}],{duration:60,delay:90,fill:"forwards"});
+    cv.style.display="none";
+    document.querySelector(".hero").animate([
+      {transform:"scale(1.12)",filter:"brightness(2.2)"},
+      {transform:"scale(1) translate(-6px,3px)",filter:"brightness(1.35)",offset:.25},
+      {transform:"translate(5px,-3px)",offset:.45},{transform:"translate(-2px,1px)",offset:.65},
+      {transform:"none",filter:"brightness(1)"}],{duration:720,easing:"cubic-bezier(.16,1,.3,1)"});
+    setTimeout(()=>el.remove(),900);
+  }
+  const t0=performance.now();
+  (function f(n){
+    const t=n-t0; g.clearRect(0,0,w,h); let arr=0;
+    for(const s of S){
+      const p=(t-s.d)/s.dur; if(p<=0) continue; if(p>=1){arr++;continue}
+      const pt=q=>{const e=Math.pow(Math.max(q,0),2.2);return[s.x0+(s.tx-s.x0)*e,s.y0+(s.ty-s.y0)*e]};
+      const [x,y]=pt(p),[x2,y2]=pt(p-.14), c=s.e?"226,129,58":"237,232,222";
+      const gr=g.createLinearGradient(x,y,x2,y2);
+      gr.addColorStop(0,"rgba("+c+",1)"); gr.addColorStop(1,"rgba("+c+",0)");
+      g.strokeStyle=gr; g.lineWidth=s.wd; g.beginPath(); g.moveTo(x,y); g.lineTo(x2,y2); g.stroke();
+    }
+    const af=arr/N;   /* energy builds in the middle as stars land */
+    if(af>0){const r=50+af*280,gl=g.createRadialGradient(cx,cy,0,cx,cy,r);
+      gl.addColorStop(0,"rgba(255,236,210,"+af*.7+")"); gl.addColorStop(1,"rgba(226,129,58,0)");
+      g.fillStyle=gl; g.fillRect(0,0,w,h)}
+    if(t>=FL) boom(); else requestAnimationFrame(f);
+  })(t0);
+  setTimeout(boom,2500);
+  el.addEventListener("click",boom); addEventListener("keydown",boom,{once:true});
+})();
+</script>
+
+<nav aria-label="Main">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Moonlight">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M21.69 8.01A16 16 0 1 0 37.27 28.77A13 13 0 0 1 21.69 8.01Z"/>
+        <circle cx="33.5" cy="25.5" r="2.2"/>
+      </svg>
+      Moonlight<span class="v" id="verBadge">launcher</span>
+    </a>
+    <div class="nav-links">
+      <a href="#performance">Performance</a>
+      <a href="#loaders">Mod loaders</a>
+      <a href="#versions">Versions</a>
+      <a class="dl-pill" id="navDl" href="#" target="_blank"
+         rel="noopener">Download</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu"
+              aria-expanded="false" aria-controls="menuPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="menu-panel" id="menuPanel">
+    <a href="#performance">Performance</a>
+    <a href="#loaders">Mod loaders</a>
+    <a href="#versions">Versions</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap hero-main">
+    <div class="scene"><div class="float"><div class="tilt" id="tilt">
+      <div class="ghost g2"></div><div class="ghost g1"></div>
+      <div class="win" id="win">
+        <div class="wbar"><i></i><i></i><i></i><span>Moonlight · Library</span></div>
+        <div class="wbody">
+          <ul class="inst" id="inst">
+            <li class="on" data-n="Daily Driver" data-m="Fabric · 1.21.10" data-a="64" data-r="2.1 GB" data-f="1,920">Daily Driver<small>Fabric · 1.21.10</small></li>
+            <li data-n="Create: Above" data-m="Forge · 1.20.1" data-a="212" data-r="4.8 GB" data-f="640">Create: Above<small>Forge · 1.20.1</small></li>
+            <li data-n="Pure Vanilla" data-m="Vanilla · 1.21.10" data-a="0" data-r="0.9 GB" data-f="2,840">Pure Vanilla<small>Vanilla · 1.21.10</small></li>
+            <li data-n="Snapshot Lab" data-m="NeoForge · 1.21.8" data-a="18" data-r="1.4 GB" data-f="2,310">Snapshot Lab<small>NeoForge · 1.21.8</small></li>
+          </ul>
+          <div class="det"><h4 id="dName">Daily Driver</h4><p id="dMeta">Fabric · 1.21.10</p>
+            <div class="mini"><div><small>Mods</small><b id="dA">64</b></div><div><small>RAM</small><b id="dR">2.1 GB</b></div><div><small>FPS</small><b id="dF">1,920</b></div></div>
+            <button class="play" id="play" type="button"><i></i><span id="playT">▶ Play</span></button></div>
+        </div>
+      </div>
+      <div class="fl f1">0.18 s<small>cold start</small></div>
+      <div class="fl f2">2,840<small>fps, vanilla</small></div>
+      <div class="fl coin"><svg viewBox="0 0 48 48"><path d="M21.69 8.01A16 16 0 1 0 37.27 28.77A13 13 0 0 1 21.69 8.01Z"/></svg></div>
+    </div></div></div>
+    <div class="kicker rise" style="--i:0">Windows · Java Edition · Rust engine</div>
+    <h1 class="rise" style="--i:1">The Minecraft launcher that opens in <span class="fig">0.18 seconds</span></h1>
+    <p class="lede rise" style="--i:2">Moonlight is a Minecraft client and launcher
+      rewritten in Rust with a custom render pipeline. It supports every loader
+      you already play with and holds thousands of frames per second in
+      vanilla.</p>
+    <div class="cta-row rise" style="--i:3">
+      <a class="btn btn-primary" id="heroDl" href="#" target="_blank"
+         rel="noopener">Download for Windows</a>
+      <a class="btn btn-ghost" href="#loaders">See supported loaders</a>
+    </div>
+    <div class="win-note rise" style="--i:4" id="buildNote">Windows 10/11 · x64</div>
+  </div>
+
+  <div class="wrap stats rise" style="--i:5">
+    <div class="stat"><span class="lab">Cold start to library</span>
+      <b>0.18<small>s</small></b><span class="cmp">vs 6.4 s stock</span></div>
+    <div class="stat"><span class="lab">Sustained in vanilla 1.21</span>
+      <b>2,840<small>fps</small></b><span class="cmp">vs 610 fps stock</span></div>
+    <div class="stat"><span class="lab">Faster fresh asset install</span>
+      <b>7<small>×</small></b><span class="cmp">vs 74 s stock</span></div>
+    <div class="stat"><span class="lab">Idle memory after boot</span>
+      <b>24<small>MB</small></b><span class="cmp">vs 310 MB stock</span></div>
+  </div>
+</header>
+<div class="marq" aria-hidden="true"><div class="mq" id="mq"></div></div>
+
+<main>
+<section id="performance">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Performance</div>
+      <h2>Rust where it counts</h2>
+      <p class="sec-sub">Parallel asset verification, zero-copy manifest
+        parsing and a GPU-composited UI written against raw DirectX. The
+        renderer alone adds thousands of frames per second that other
+        launchers leave on the table.</p>
+    </div>
+
+    <div class="race" id="race">
+      <div class="race-top"><b>Race them. Real time.</b>
+        <button class="btn btn-ghost" id="raceBtn" type="button">▶ Start race</button></div>
+      <div class="lane" id="laneUs"><span>Moonlight</span><div class="track"><i class="bar us" id="barUs"></i></div><em id="tUs">0.00 s</em></div>
+      <div class="lane" id="laneSt"><span>Stock launcher</span><div class="track"><i class="bar" id="barSt"></i></div><em id="tSt">0.00 s</em></div>
+      <div class="race-note" id="raceNote">Cold start to library. Hit start and watch the clock.</div>
+    </div>
+
+    <div class="bench">
+      <div class="bench-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Operation</th><th scope="col" class="us">Moonlight</th>
+                <th scope="col">Stock launcher</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cold start → library</td><td class="num best">0.18 s</td>
+                <td class="num">6.4 s</td></tr>
+            <tr><td>Cold start → in-game (cached)</td><td class="num best">4.1 s</td>
+                <td class="num">31 s</td></tr>
+            <tr><td>Sustained fps · vanilla 1.21</td><td class="num best">2,840</td>
+                <td class="num">610</td></tr>
+            <tr><td>Sustained fps · 4 mods + shaders</td><td class="num best">1,170</td>
+                <td class="num">195</td></tr>
+            <tr><td>Instance switch (assets cached)</td><td class="num best">0.06 s</td>
+                <td class="num">1.9 s</td></tr>
+            <tr><td>Fresh install of 1.21.x assets</td><td class="num best">11 s</td>
+                <td class="num">74 s</td></tr>
+            <tr><td>Idle memory after boot</td><td class="num best">24 MB</td>
+                <td class="num">310 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bench-foot">Median of 40 runs per launcher on the same machine
+        and instance set. Numbers are refreshed with each release.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Parallel downloads</h3>
+        <p>Assets fetch over pooled connections with chunk-level resume.
+        A full first launch moves hundreds of megabytes without a progress bar
+        getting in your way. It is usually finished before you find your world.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>No re-checking everything</h3>
+        <p>Manifests are hashed once and remembered. Update checks diff a few
+        kilobytes instead of walking your whole installs folder like other
+        launchers do while you wait.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>One file to run</h3>
+        <p>A static Rust binary with no bundled Electron, no runtime install
+        prompt, no background service on your machine unless you ask for one.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>No telemetry</h3>
+        <p>The client ships with analytics compiled out. The only network calls
+        are the ones needed to download Mojang’s own files and your mods.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="loaders" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Mod loaders</div>
+      <h2>Your setup works on day one</h2>
+      <p class="sec-sub">Loader profiles are installed through their own
+        official metadata, so what lands in your instance folder is exactly
+        what each project publishes. No forks, no surprises.</p>
+    </div>
+    <div class="loaders">
+      <div class="loader"><b>Fabric</b><span>first-class API versions</span></div>
+      <div class="loader"><b>Forge</b><span>LTS + latest lines</span></div>
+      <div class="loader"><b>Quilt</b><span>via fabric compat</span></div>
+      <div class="loader"><b>NeoForge</b><span>1.20+</span></div>
+      <div class="loader"><b>OptiFine</b><span>standalone toggle</span></div>
+      <div class="loader"><b>Vanilla</b><span>snapshots day-zero</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Instance-based storage</h3>
+        <p>Every loader and version lives in its own instance with isolated
+        mods, config and saves. Duplicate one, test on another, delete without
+        fear. Nothing ever writes into your .minecraft root.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>Modpack import</h3>
+        <p>Drop a <code>.mrpack</code> or CurseForge archive onto the window
+        and it resolves dependencies, files and overrides automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="playground">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Playground</div>
+      <h2>Don’t read about it. Poke it.</h2>
+      <p class="sec-sub">Three toys. Launch a fake instance, test your own reflexes
+        against our cold start, and see how modpacks crush frame rates. There are also
+        secrets. Try typing a word you can see in the sky.</p>
+    </div>
+    <div class="pg">
+      <div class="tabs" role="tablist">
+        <button class="on" data-t="sim">Launch simulator</button>
+        <button data-t="rx">Reflex test</button>
+        <button data-t="mods">Mod stress test</button>
+      </div>
+      <div class="pane on" id="p-sim">
+        <div class="ctl" id="simLoaders">
+          <button class="chip on">Fabric</button><button class="chip">Forge</button>
+          <button class="chip">Quilt</button><button class="chip">NeoForge</button>
+          <select id="simVer" aria-label="Minecraft version"><option>1.21.10</option><option>1.21.8</option><option>1.20.1</option></select>
+          <button class="btn btn-primary" id="simGo" style="height:36px;margin-left:auto">▶ Launch</button>
+        </div>
+        <div class="term" id="term"></div><div class="pbar"><i id="simBar"></i></div>
+      </div>
+      <div class="pane" id="p-rx">
+        <p>Moonlight reaches your library in 180 ms. Can you beat it? Click to arm, then click the instant it turns orange.</p>
+        <button class="rx" id="rx" type="button"><span id="rxMsg">Click to start</span></button>
+      </div>
+      <div class="pane" id="p-mods">
+        <p>Drag to add mods. Illustrative curve extrapolated from the benchmark table above.</p>
+        <div class="ctl"><input type="range" id="modN" min="0" max="300" value="40" aria-label="Mod count">
+          <b id="modLbl" style="font:13px var(--mono);min-width:72px"></b>
+          <label style="font-size:13px;color:var(--sub)"><input type="checkbox" id="shade"> shaders</label></div>
+        <div class="mrow"><span>Moonlight</span><div class="track"><i class="bar us" id="fU"></i></div><em id="vU"></em></div>
+        <div class="mrow"><span>Stock launcher</span><div class="track"><i class="bar" id="fS"></i></div><em id="vS"></em></div>
+        <div class="mx" id="modX"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="versions">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Downloads</div>
+      <h2>Pick a build</h2>
+      <p class="sec-sub">Every channel ships signed binaries with no adware
+        bundlers, and hashes are published with each release.</p>
+    </div>
+    <div class="versions" id="versionRows"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap split">
+    <div class="sec-head">
+      <div class="sec-kicker">Release notes</div>
+      <h2>What changed lately</h2>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div class="sec-head">
+      <div class="sec-kicker">Questions</div>
+      <h2>Before you download</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Does it work alongside my existing launcher?</summary>
+        <p>Yes. Moonlight keeps every byte inside its own data directory and
+        never modifies files owned by other tools. Point it at an existing
+        instance folder during onboarding if you want to import worlds.</p>
+      </details>
+      <details>
+        <summary>Why are new Minecraft versions opt-in at first?</summary>
+        <p>The Rust rewrite tracks upstream very closely but treats new MC
+        versions as opt-in for the first 48 hours while mod loader authors
+        publish compatible builds. Stable channel users never see breakage.</p>
+      </details>
+      <details>
+        <summary>Is the cracked profile support offline-only?</summary>
+        <p>Offline profiles authenticate against local session stores only.
+        They exist so players on networks that block authentication endpoints
+        can still reach single-player and LAN games.</p>
+      </details>
+      <details>
+        <summary>Where do updates come from?</summary>
+        <p>In-app updates are delta patches applied atomically. If power dies
+        mid-update, the previous binary still boots. Channels are configurable:
+        stable moves slowly, nightly builds land as commits happen.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final alt">
+  <div class="wrap final-grid">
+    <div>
+      <h2>Stop waiting on your launcher</h2>
+      <p class="lede">A quarter-second cold start, thousands of frames, a binary
+      that weighs less than your world saves. Moonlight treats every
+      millisecond between double-click and gameplay as a bug.</p>
+    </div>
+    <div class="final-cta">
+      <a class="btn btn-primary" id="finalDl" href="#" target="_blank"
+         rel="noopener">Get Moonlight for Windows</a>
+      <div class="hash-note" id="shaNote">sha256 pending</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>Moonlight Projects · Minecraft launcher and client, rewritten in Rust</div>
+    <div class="foot-links">
+      <a href="#performance">Performance</a>
+      <a href="#loaders">Loaders</a>
+      <a href="#versions">Downloads</a>
+      <a href="#" id="footDl">Direct link</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =====================================================================
+   SINGLE-LINK CONFIG — change downloadUrl below and every button,
+   version row, badge and note across the page updates automatically.
+===================================================================== */
+const CONFIG = {
+  // >>> paste your link here (catbox / cdn / anywhere) <<<
+  downloadUrl: "https://files.catbox.moe/CHANGE_ME.zip",
+  // displayed build label (kept in one place)
+  buildLabel: "v3.5.0 · win-x64",
+  // sha256 shown under the final CTA (paste from CI output)
+  sha256: "pending",
+};
+const DL = CONFIG.downloadUrl;      /* single-source alias used everywhere */
+/* code above stays untouched ---------------------------------------- */
+
+(function wire(){
+  ["navDl","heroDl","finalDl","footDl"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = DL;
+  });
+  const parts = CONFIG.buildLabel.split("·").map(s => s.trim());
+  document.getElementById("verBadge").textContent = parts[0];
+  /* "win-x64" -> "x64", so the note never repeats the platform */
+  document.getElementById("buildNote").textContent =
+    "Windows 10/11 · " + (parts[1] || "win-x64").replace(/^win-/, "");
+  document.getElementById("shaNote").textContent =
+    "sha256 " + CONFIG.sha256.slice(0, 32);
+})();
+
+/* version rows (static structure, single source of truth for labels) */
+const VERSIONS = [
+  {name:"Moonlight 3.5 · stable", meta:"Minecraft 1.21.10 · released Dec 9, 2026",
+   size:"19.3 MB", latest:true},
+  {name:"Moonlight 3.4 · stable", meta:"Minecraft 1.21.8 · released Nov 27, 2026",
+   size:"19.1 MB"},
+  {name:"Nightly build #2142", meta:"Tracks main · rebuilt hourly",
+   size:"19.8 MB"},
+];
+(function renderVersions(){
+  const host = document.getElementById("versionRows");
+  const crescent = '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path d="M21.69 8.01A16 16 0 1 0 37.27 28.77A13 13 0 0 1 21.69 8.01Z"/></svg>';
+  const arrow = '<svg class="dl" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>';
+  VERSIONS.forEach(v => {
+    const row = document.createElement("a");
+    row.className = "vrow" + (v.latest ? " latest" : "");
+    row.href = DL; row.target = "_blank"; row.rel = "noopener";
+    row.innerHTML =
+      '<span class="mark">' + (v.latest ? crescent : "<i></i>") + '</span>' +
+      '<span class="vtxt"><span class="vname">' + v.name +
+      (v.latest ? '<span class="vtag">latest</span>' : "") + '</span>' +
+      '<span class="vmeta">' + v.meta + '</span></span>' +
+      '<span class="vsize">' + v.size + '</span>' + arrow;
+    host.appendChild(row);
+  });
+})();
+
+/* release notes feed */
+const NOTES = [
+  {date:"Dec 9", title:"3.5 — Parallel asset store",
+   body:"Instance switching now reuses verified assets across versions; "
+      + "second and later launches skip integrity passes entirely."},
+  {date:"Nov 27", title:"3.4 — NeoForge profiles",
+   body:"Added NeoForge 1.20+ installation via official metadata plus "
+      + "fabric-API-style cross-loader dependency resolution."},
+  {date:"Nov 14", title:"3.3 — UI latency pass",
+   body:"Every list now renders inside a single composited frame window; "
+      + "input-to-paint latency dropped from 90 ms to 11 ms on slow laptops."},
+];
+(function renderNotes(){
+  const host = document.getElementById("timeline");
+  NOTES.forEach(n => {
+    const div = document.createElement("div");
+    div.className = "t-item";
+    div.innerHTML = '<div class="t-date">' + n.date + ', 2026</div>' +
+                    '<div class="t-body"><b>' + n.title + '</b><p>' +
+                    n.body + '</p></div>';
+    host.appendChild(div);
+  });
+})();
+
+/* mobile menu */
+(function menu(){
+  const btn = document.getElementById("menuBtn");
+  const panel = document.getElementById("menuPanel");
+  const set = open => {
+    panel.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    set(!panel.classList.contains("open"));
+  });
+  panel.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", e => { if (!panel.contains(e.target)) set(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  matchMedia("(min-width:721px)").addEventListener("change", () => set(false));
+})();
+
+/* ---------------- life layer ---------------- */
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+document.documentElement.classList.add("js");
+const $ = id => document.getElementById(id);
+
+/* animated night sky: twinkle, parallax moon, shooting stars (click the sky) */
+(function sky(){
+  const cv=$("sky"), g=cv.getContext("2d"), mk=()=>document.createElement("canvas");
+  const back=mk(), front=mk();
+  let w=0,h=0,dpr=1,mx=0,my=0,mr=0,stars=[],shots=[],px=0,py=0,tx=0,ty=0,vis=true,next=1800,last=0;
+  function layout(){
+    dpr=Math.min(devicePixelRatio||1,2); w=cv.clientWidth; h=cv.clientHeight;
+    if(!w||!h) return;
+    [cv,back,front].forEach(c=>{c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)});
+    const small=w<720; mr=small?26:68;
+    const wr=(w+Math.min(w,1120))/2-(small?20:32);
+    mx=small?w-20-mr:wr-mr-24; my=small?36:Math.min(h*.16,130);
+    const b=back.getContext("2d"); b.setTransform(dpr,0,0,dpr,0,0);
+    const sk=b.createLinearGradient(0,0,0,h);
+    sk.addColorStop(0,"#08090e"); sk.addColorStop(.74,"#111623"); sk.addColorStop(1,"#08090e");
+    b.fillStyle=sk; b.fillRect(0,0,w,h);
+    const f=front.getContext("2d"); f.setTransform(dpr,0,0,dpr,0,0); f.clearRect(0,0,w,h);
+    const ridge=(base,amp,wl,col)=>{f.fillStyle=col;f.beginPath();f.moveTo(-2,h+2);
+      for(let x=-2;x<=w+2;x+=8) f.lineTo(x,h-base-amp*Math.abs(Math.sin(x/wl))*Math.cos(x/(wl*2.7)));
+      f.lineTo(w+2,h+2);f.closePath();f.fill()};
+    ridge(150,30,150,"#0c0f17"); ridge(96,24,200,"#0a0c13"); ridge(44,14,240,"#08090e");
+    const veil=f.createLinearGradient(0,h-64,0,h);
+    veil.addColorStop(0,"rgba(8,9,14,0)"); veil.addColorStop(1,"rgba(8,9,14,1)");
+    f.fillStyle=veil; f.fillRect(0,h-64,w,64);
+    let s=20261209; const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+    const count=Math.max(70,Math.min(260,Math.round(w*h/7500)));
+    const textRight=small?w:Math.min(w*.62,820);
+    stars=[];
+    for(let i=0;i<count;i++){
+      const x=rnd()*w,y=rnd()*h*.8,r=rnd()<.87?.6:1.1,warm=rnd()<.06;
+      let a=.25+rnd()*.55;
+      if(Math.hypot(x-mx,y-my)<mr*1.6) continue;
+      if(x<textRight&&y>110&&y<h*.66) a*=.4;
+      stars.push({x,y,r,a,warm,ph:rnd()*6.28,sp:.6+rnd()*2,d:r>.7?1:.5});
+    }
+    if(still) frame(0);
+  }
+  function shoot(x,y){
+    const a=.45+Math.random()*.3, v=700+Math.random()*450;
+    shots.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0});
+  }
+  function moon(cx,cy,t){
+    g.fillStyle="rgba(237,232,222,"+(.02+.014*Math.sin(t*.8))+")";
+    g.beginPath(); g.arc(cx,cy,mr,0,7); g.fill();
+    g.save(); g.beginPath(); g.arc(cx,cy,mr,0,7); g.clip();
+    g.fillStyle="#EFE9DC"; g.beginPath();
+    g.rect(cx-mr-2,cy-mr-2,mr*2+4,mr*2+4);
+    g.arc(cx+mr*.52,cy-mr*.38,mr*.92,0,7); g.fill("evenodd");
+    g.fillStyle="rgba(8,9,14,.07)";
+    [[-.6,.3,.12],[-.4,.62,.08]].forEach(([dx,dy,k])=>{g.beginPath();g.arc(cx+mr*dx,cy+mr*dy,mr*k,0,7);g.fill()});
+    g.restore();
+  }
+  function frame(now){
+    const dt=Math.min((now-last)/1000||0,.05); last=now;
+    if(vis&&w){
+      px+=(tx-px)*.06; py+=(ty-py)*.06;
+      g.setTransform(dpr,0,0,dpr,0,0);
+      g.drawImage(back,0,0,w,h);
+      const t=now/1000;
+      for(const s of stars){
+        const tw=still?1:.55+.45*Math.sin(t*s.sp+s.ph);
+        g.fillStyle=s.warm?"rgba(226,129,58,"+(.5*tw).toFixed(2)+")":"rgba(237,232,222,"+(s.a*tw).toFixed(2)+")";
+        g.beginPath(); g.arc(s.x+px*10*s.d,s.y+py*7*s.d,s.r,0,7); g.fill();
+      }
+      if(!still&&now>next){shoot(Math.random()*w*.7,Math.random()*h*.3);next=now+2500+Math.random()*4500}
+      shots=shots.filter(s=>(s.l+=dt)<1.1);
+      for(const s of shots){
+        s.x+=s.vx*dt; s.y+=s.vy*dt;
+        const k=1-s.l/1.1, tl=.13;
+        const gr=g.createLinearGradient(s.x,s.y,s.x-s.vx*tl,s.y-s.vy*tl);
+        gr.addColorStop(0,"rgba(246,242,234,"+k+")"); gr.addColorStop(1,"rgba(246,242,234,0)");
+        g.strokeStyle=gr; g.lineWidth=1.6; g.beginPath();
+        g.moveTo(s.x,s.y); g.lineTo(s.x-s.vx*tl,s.y-s.vy*tl); g.stroke();
+      }
+      if(!window.has3d)moon(mx-px*16,my-py*11,t);
+      g.drawImage(front,0,0,w,h);
+    }
+    if(!still) requestAnimationFrame(frame);
+  }
+  addEventListener("pointermove",e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+  $("top").addEventListener("click",e=>{
+    if(e.target.closest("a,button,.stat,.fig")) return;
+    const r=cv.getBoundingClientRect(); shoot(e.clientX-r.left-40,e.clientY-r.top-30); unlock("star","Wished on a star");
+  });
+  new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe(cv);
+  new ResizeObserver(()=>requestAnimationFrame(layout)).observe(cv);
+  window.skyShoot=shoot; layout(); if(!still) requestAnimationFrame(frame);
+})();
+
+/* particle burst */
+function burst(x,y,n){
+  if(still) return;
+  for(let i=0;i<(n||16);i++){
+    const p=document.createElement("i"), a=Math.random()*6.28, d=30+Math.random()*60;
+    p.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;width:5px;height:5px;border-radius:50%;"+
+      "pointer-events:none;z-index:99;background:"+(Math.random()<.3?"#e2813a":"#ebe7de");
+    document.body.appendChild(p);
+    p.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+      {transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+20)+"px) scale(0)",opacity:0}],
+      {duration:600+Math.random()*400,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>p.remove();
+  }
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest(".btn-primary,.dl-pill,.vrow,.loader");
+  if(!el) return;
+  if(el.classList.contains("loader")){el.classList.toggle("on");unlock("loader","Picked a mod loader")}
+  burst(e.clientX,e.clientY);
+});
+
+/* spotlight follows the cursor on cards */
+document.addEventListener("pointermove",e=>{
+  const el=e.target.closest&&e.target.closest(".card,.stat,.loader");
+  if(!el) return;
+  const r=el.getBoundingClientRect();
+  el.style.setProperty("--mx",(e.clientX-r.left)+"px");
+  el.style.setProperty("--my",(e.clientY-r.top)+"px");
+});
+
+/* scroll progress bar */
+(function(){
+  const bar=document.createElement("div"); bar.id="prog";
+  document.querySelector("nav").appendChild(bar);
+  const upd=()=>{const m=document.documentElement.scrollHeight-innerHeight;
+    bar.style.transform="scaleX("+(m>0?scrollY/m:0)+")"};
+  addEventListener("scroll",upd,{passive:true}); upd();
+})();
+
+/* count-up stats (hover a card to replay) + headline figure */
+function countUp(el){
+  if(still||el._r) return;
+  const tn=el.firstChild, raw=el.dataset.v||(el.dataset.v=tn.nodeValue);
+  const d=(raw.split(".")[1]||"").length, end=parseFloat(raw.replace(/,/g,""));
+  el._r=1; const t0=performance.now();
+  (function f(n){
+    const p=Math.min((n-t0)/1100,1), e=1-Math.pow(1-p,4);
+    tn.nodeValue=(end*e).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+    if(p<1) requestAnimationFrame(f); else el._r=0;
+  })(t0);
+}
+document.querySelectorAll(".stat").forEach(s=>{
+  const b=s.querySelector("b"); onIntro(()=>countUp(b));
+  s.addEventListener("mouseenter",()=>countUp(b));
+});
+(function fig(){
+  const el=document.querySelector(".fig"); if(!el) return;
+  el.title="Click to replay"; let run=0;
+  function go(){
+    if(still||run) return; run=1; const t0=performance.now();
+    (function f(n){
+      const p=Math.min((n-t0)/900,1);
+      el.textContent=(.18*(1-Math.pow(1-p,3))).toFixed(2)+" seconds";
+      if(p<1) requestAnimationFrame(f); else run=0;
+    })(t0);
+  }
+  el.addEventListener("click",e=>{go();burst(e.clientX,e.clientY,12);unlock("fig","Poked the headline")});
+  onIntro(()=>setTimeout(go,350));
+})();
+
+/* scroll reveal, staggered per sibling group */
+(function reveal(){
+  const items=[...document.querySelectorAll(".sec-head,.card,.loader,.bench,.race,.vrow,.t-item,details,.final-grid,.pg")];
+  if(!("IntersectionObserver" in window)){items.forEach(e=>e.classList.add("in"));return}
+  items.forEach(el=>{
+    el.classList.add("rv");
+    const i=[...el.parentNode.children].indexOf(el);
+    el.style.transitionDelay=Math.min(i*70,280)+"ms";
+  });
+  const io=new IntersectionObserver(en=>en.forEach(x=>{
+    if(!x.isIntersecting) return;
+    x.target.classList.add("in"); io.unobserve(x.target);
+    setTimeout(()=>x.target.style.transitionDelay="",1200);
+  }),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  items.forEach(e=>io.observe(e));
+})();
+
+/* the race: real-time, 0.18 s vs 6.4 s */
+(function race(){
+  const btn=$("raceBtn"); let busy=0;
+  btn.addEventListener("click",()=>{
+    if(busy) return; busy=1; btn.disabled=true; btn.textContent="Racing…";
+    ["laneUs","laneSt"].forEach(i=>$(i).classList.remove("done"));
+    $("raceNote").textContent="Both launchers double-clicked. Go.";
+    let usDone=0; const t0=performance.now();
+    (function f(n){
+      const t=(n-t0)/1000, us=Math.min(t/.18,1), st=Math.min(t/6.4,1);
+      $("barUs").style.width=us*100+"%"; $("barSt").style.width=st*100+"%";
+      $("tUs").textContent=Math.min(t,.18).toFixed(2)+" s";
+      $("tSt").textContent=Math.min(t,6.4).toFixed(2)+" s";
+      if(us>=1&&!usDone){
+        usDone=1; $("laneUs").classList.add("done");
+        $("raceNote").textContent="Moonlight is in your library. The stock launcher is still loading…";
+        const r=$("barUs").parentNode.getBoundingClientRect(); burst(r.right-8,r.top+5,18);
+      }
+      if(st<1) requestAnimationFrame(f);
+      else{
+        $("laneSt").classList.add("done");
+        $("raceNote").textContent="Moonlight got there 36× sooner. Median of 40 runs, same machine.";
+        btn.disabled=false; btn.textContent="↻ Race again"; busy=0; unlock("race","Won a race")
+      }
+    })(t0);
+  });
+})();
+
+/* ---------------- playground + secrets ---------------- */
+const GOT=new Set(), TOTAL=8; let toastT;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);
+  toastT=setTimeout(()=>e.classList.remove("show"),3200)}
+function unlock(id,label){
+  if(GOT.has(id)) return; GOT.add(id); $("achN").textContent=GOT.size+"/"+TOTAL;
+  if(GOT.size===TOTAL){toast("✦ 8/8. You found everything. Now go download it.");
+    for(let i=0;i<5;i++)setTimeout(()=>burst(innerWidth*(.2+i*.15),innerHeight*.5,24),i*160)}
+  else toast("✦ Unlocked: "+label+" ("+GOT.size+"/"+TOTAL+")");
+}
+(function ui(){
+  const t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t);
+  const a=document.createElement("button");a.className="ach";a.type="button";
+  a.innerHTML='✦ <span id="achN">0/8</span>';document.body.appendChild(a);
+  a.onclick=()=>toast("Find 8: click the sky, poke the headline, win the race, pick a loader, use all 3 toys, type “moon”");
+  const items=["FABRIC","FORGE","QUILT","NEOFORGE","OPTIFINE","VANILLA","0.18 S COLD START","2,840 FPS","24 MB IDLE","RUST","NO TELEMETRY","ONE BINARY"];
+  const h=items.map(x=>"<span>"+x+"</span>").join("");$("mq").innerHTML=h+h;
+})();
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button,.pane").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");$("p-"+b.dataset.t).classList.add("on")});
+
+(function sim(){
+  let loader="Fabric",run=0; const chips=$("simLoaders");
+  chips.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
+    [...chips.querySelectorAll(".chip")].forEach(x=>x.classList.toggle("on",x===b));loader=b.textContent};
+  $("simGo").onclick=()=>{
+    if(run)return;run=1;const term=$("term");term.textContent="";const ver=$("simVer").value;
+    const L=[[0,"moonlight 3.5.0 · process start"],[.18,"library ready · 24 MB resident"],
+      [.24,"manifests cached · diffed 3 KB"],[.4,"profile: "+loader+" on Minecraft "+ver+" (official metadata)"],
+      [1.1,"assets: 1,402 files verified in parallel · ok"],[1.9,"mods: dependencies resolved · 0 conflicts"],
+      [2.6,"jvm spawned with tuned flags"],[4.1,"in game ✓ 2,840 fps · stock launcher would still be loading (~31 s)"]];
+    const t0=performance.now();let i=0;
+    (function f(n){const t=(n-t0)/1000;
+      while(i<L.length&&t>=L[i][0]){const d=document.createElement("div"),s=document.createElement("s");
+        s.textContent=L[i][0].toFixed(2)+"s";d.append(s,L[i][1]);term.appendChild(d);term.scrollTop=1e9;i++}
+      $("simBar").style.width=Math.min(t/4.1,1)*100+"%";
+      if(i<L.length)requestAnimationFrame(f);else{run=0;unlock("sim","Pressed play");
+        const r=$("simBar").getBoundingClientRect();burst(r.right-10,r.top,20)}
+    })(t0);
+  };
+})();
+
+(function rx(){
+  const a=$("rx"),m=$("rxMsg");let st=0,tm,t0,best=1e9;
+  a.onclick=()=>{
+    if(st===0||st===3){st=1;a.className="rx wait";m.textContent="Wait for orange…";
+      tm=setTimeout(()=>{st=2;a.className="rx go";m.textContent="NOW!";t0=performance.now()},1200+Math.random()*2400)}
+    else if(st===1){clearTimeout(tm);st=3;a.className="rx";m.textContent="Too soon. Click to retry."}
+    else{const ms=Math.round(performance.now()-t0);st=3;a.className="rx";best=Math.min(best,ms);
+      m.textContent=ms+" ms (best "+best+" ms). "+(ms>180?"Moonlight had your library open 180 ms in, before you reacted.":"You beat the launcher. Show-off.")+" Click to go again.";
+      unlock("rx","Tested your reflexes")}
+  };
+})();
+
+(function mods(){
+  const s=$("modN"),sh=$("shade"),fmt=n=>n.toLocaleString("en-US");
+  function u(){const n=+s.value,k=sh.checked?.4:1,ml=Math.round(2840*k/(1+n*.006)),st=Math.round(610*k/(1+n*.02));
+    $("modLbl").textContent=n+" mods";$("fU").style.width=ml/28.4+"%";$("fS").style.width=st/28.4+"%";
+    $("vU").textContent=fmt(ml)+" fps";$("vS").textContent=fmt(st)+" fps";$("modX").textContent=(ml/st).toFixed(1)+"× faster"}
+  s.oninput=sh.onchange=()=>{u();unlock("mods","Stress-tested a modpack")};u();
+})();
+
+/* secret: type "moon" for a meteor shower */
+(function(){let buf="";addEventListener("keydown",e=>{
+  buf=(buf+e.key).slice(-4).toLowerCase(); if(buf!=="moon")return; buf="";
+  scrollTo({top:0,behavior:still?"auto":"smooth"});let n=0;
+  const iv=setInterval(()=>{window.skyShoot&&skyShoot(Math.random()*innerWidth*.8,Math.random()*220);if(++n>30)clearInterval(iv)},140);
+  unlock("meteor","Summoned a meteor shower")})})();
+
+/* cursor stardust */
+(function(){let lt=0;if(still)return;addEventListener("pointermove",e=>{
+  if(e.timeStamp-lt<45)return;lt=e.timeStamp;const p=document.createElement("i");
+  p.style.cssText="position:fixed;left:"+e.clientX+"px;top:"+e.clientY+"px;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:98;background:#ebe7de";
+  document.body.appendChild(p);
+  p.animate([{opacity:.7,transform:"scale(1)"},{opacity:0,transform:"translate("+(Math.random()-.5)*14+"px,"+(8+Math.random()*10)+"px) scale(0)"}],{duration:700}).onfinish=()=>p.remove()})})();
+
+/* ---------------- the fold ---------------- */
+(function headline(){
+  const h=document.querySelector("h1"); let k=0;
+  [...h.childNodes].forEach(n=>{
+    if(n.nodeType!==3) return;
+    const f=document.createDocumentFragment();
+    n.nodeValue.split(/(\s+)/).forEach(p=>{
+      if(!p) return; if(/^\s+$/.test(p)){f.append(p);return}
+      const s=document.createElement("span"); s.className="w"; s.style.setProperty("--k",k++); s.textContent=p; f.append(s);
+    });
+    n.replaceWith(f);
+  });
+  const fg=h.querySelector(".fig"); fg.classList.add("w"); fg.style.setProperty("--k",k);
+})();
+(function scene(){
+  const t=$("tilt"),w=$("win"),hero=$("top"); if(!t) return;
+  document.querySelectorAll("#inst li").forEach(li=>li.onclick=()=>{
+    document.querySelectorAll("#inst li").forEach(x=>x.classList.toggle("on",x===li));
+    $("dName").textContent=li.dataset.n; $("dMeta").textContent=li.dataset.m;
+    $("dA").textContent=li.dataset.a; $("dR").textContent=li.dataset.r; $("dF").textContent=li.dataset.f;
+    document.querySelector(".det").animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:300,easing:"ease-out"});
+  });
+  $("play").onclick=e=>{
+    const b=e.currentTarget; if(b._r) return; b._r=1; $("playT").textContent="Launching…";
+    const a=b.firstChild.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:1300,easing:"cubic-bezier(.6,0,.2,1)",fill:"forwards"});
+    a.onfinish=()=>{$("playT").textContent="In game ✓"; const r=b.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,22);
+      setTimeout(()=>{a.cancel();$("playT").textContent="▶ Play";b._r=0},1800)};
+  };
+  if(still) return;
+  let tx=0,ty=0,x=0,y=0,vis=true;
+  hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();
+    tx=(e.clientX-r.left)/r.width-.5; ty=(e.clientY-r.top)/r.height-.5});
+  new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe(hero);
+  (function loop(){
+    if(vis&&t.offsetParent){
+      x+=(tx-x)*.08; y+=(ty-y)*.08;
+      t.style.transform="rotateY("+(-12+x*26)+"deg) rotateX("+(6-y*16)+"deg)";
+      w.style.setProperty("--sx",(x+.5)*100+"%"); w.style.setProperty("--sy",(y+.5)*100+"%");
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------------- centerpiece: a crescent moon built from voxels ---------------- */
+(function moon3d(){
+  if(!window.THREE) return;
+  const T=THREE, hero=$("top"); let r;
+  try{r=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
+  const host=document.createElement("div"); host.className="stage";
+  host.innerHTML='<div class="hint">move your mouse · click the moon</div>';
+  hero.insertBefore(host,hero.querySelector(".hero-main")); host.prepend(r.domElement);
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  const sc=new T.Scene(), cam=new T.PerspectiveCamera(38,1,.1,200);
+  sc.add(new T.AmbientLight(0x8890b0,.6));
+  const key=new T.DirectionalLight(0xfff1dc,1.5); key.position.set(-18,12,22); sc.add(key);
+  const rim=new T.DirectionalLight(0x6a86ff,.8); rim.position.set(20,-8,-18); sc.add(rim);
+  const ember=new T.PointLight(0xe2813a,2.4,44); ember.position.set(6,3,5); sc.add(ember);
+
+  /* voxel crescent: outer shell + the concave cut surface */
+  const R=10,cx=5.2,cy=3.4,cz=2.2,cr=9.4,pts=[]; let seed=7;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let x=-R;x<=R;x++)for(let y=-R;y<=R;y++)for(let z=-R;z<=R;z++){
+    const d=Math.hypot(x,y,z), c=Math.hypot(x-cx,y-cy,z-cz);
+    if(d>R+.4||c<cr) continue;
+    if(d>R-1.7||c<cr+1.6) pts.push([x,y,z,c-cr]);
+  }
+  const n=pts.length, geo=new T.BoxGeometry(.93,.93,.93);
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.62,metalness:.05}),n);
+  const home=new Float32Array(n*3), off=new Float32Array(n*3), vel=new Float32Array(n*3);
+  const dm=new T.Object3D(), col=new T.Color(), bone=new T.Color(0xefe9dc), emb=new T.Color(0xe2813a);
+  pts.forEach((p,i)=>{
+    home.set([p[0],p[1],p[2]],i*3);
+    dm.position.set(p[0],p[1],p[2]); dm.scale.setScalar(.9+rnd()*.1); dm.updateMatrix(); mesh.setMatrixAt(i,dm.matrix);
+    col.copy(bone).multiplyScalar(.86+rnd()*.14);
+    if(rnd()<.07) col.multiplyScalar(.7);                       /* craters */
+    if(p[3]<1.6) col.lerp(emb,.55*(1-p[3]/1.6)).multiplyScalar(.85); /* warm inner rim */
+    mesh.setColorAt(i,col);
+  });
+  const moon=new T.Group(); moon.add(mesh); sc.add(moon);
+
+  /* orbit: loader cubes with labels + a belt of dust */
+  const ring=new T.Group(); ring.rotation.set(.55,0,-.32); sc.add(ring);
+  const mkLabel=txt=>{const c=document.createElement("canvas");c.width=256;c.height=72;const x=c.getContext("2d");
+    x.fillStyle="rgba(17,20,28,.9)";x.fillRect(2,2,252,68);x.strokeStyle="rgba(237,232,222,.35)";x.lineWidth=3;x.strokeRect(2,2,252,68);
+    x.fillStyle="#ebe7de";x.font="600 30px Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,128,38);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
+    sp.scale.set(7.2,2.0,1);return sp};
+  const names=["Fabric","Forge","Quilt","NeoForge","OptiFine","Vanilla"], orb=[];
+  names.forEach((nm,i)=>{
+    const m=new T.Mesh(new T.BoxGeometry(2,2,2),new T.MeshStandardMaterial({color:0x1a1e28,roughness:.35,metalness:.4,emissive:0x2a1608}));
+    m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:0xebe7de})));
+    const l=mkLabel(nm); ring.add(m,l); orb.push({m,l,a:i/names.length*6.283});
+  });
+  const dust=new T.InstancedMesh(new T.BoxGeometry(.24,.24,.24),new T.MeshBasicMaterial({color:0xebe7de}),140);
+  for(let i=0;i<140;i++){const a=rnd()*6.283,rr=13+rnd()*4.5;
+    dm.position.set(Math.cos(a)*rr,(rnd()-.5)*2.4,Math.sin(a)*rr);dm.rotation.set(rnd()*3,rnd()*3,0);dm.scale.setScalar(.5+rnd());
+    dm.updateMatrix();dust.setMatrixAt(i,dm.matrix)}
+  ring.add(dust);
+  const sp=new Float32Array(900); for(let i=0;i<300;i++){const a=rnd()*6.283,b=Math.acos(2*rnd()-1),d=34+rnd()*20;
+    sp.set([d*Math.sin(b)*Math.cos(a),d*Math.cos(b)*.7,d*Math.sin(b)*Math.sin(a)],i*3)}
+  const sg=new T.BufferGeometry(); sg.setAttribute("position",new T.BufferAttribute(sp,3));
+  const stars=new T.Points(sg,new T.PointsMaterial({color:0xebe7de,size:.28,transparent:true,opacity:.7})); sc.add(stars);
+
+  function resize(){
+    const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return;
+    r.setSize(w,h,false); cam.aspect=w/h; cam.position.set(0,0,Math.max(56,56/cam.aspect)); cam.updateProjectionMatrix();
+    if(still) draw(0);
+  }
+  /* interaction: mouse tilt + click to shatter, then spring back */
+  let tx=0,ty=0,x=0,y=0,moving=0,vis=true,last=0;
+  hero.addEventListener("pointermove",e=>{const b=hero.getBoundingClientRect();tx=(e.clientX-b.left)/b.width-.5;ty=(e.clientY-b.top)/b.height-.5});
+  hero.addEventListener("click",e=>{
+    if(still||e.target.closest("a,button,.stat,.fig,select")) return;
+    if(e.clientX<hero.getBoundingClientRect().width*.38) return;
+    for(let i=0;i<n;i++){const hx=home[i*3],hy=home[i*3+1],hz=home[i*3+2],l=Math.hypot(hx,hy,hz)||1,k=7+rnd()*14;
+      vel[i*3]=hx/l*k+(rnd()-.5)*6; vel[i*3+1]=hy/l*k+(rnd()-.5)*6; vel[i*3+2]=hz/l*k+(rnd()-.5)*6}
+    moving=1; unlock("star","Wished on a star");
+  });
+  function draw(now){
+    const t=now/1000, dt=Math.min((now-last)/1000||0,.05); last=now;
+    x+=(tx-x)*.05; y+=(ty-y)*.05;
+    moon.rotation.y=-.5+t*.12+x*.9; moon.rotation.x=.12+y*.5;
+    moon.scale.setScalar(1+Math.sin(t*1.2)*.008);
+    if(moving){let e=0;
+      for(let i=0;i<n*3;i++){vel[i]+=(-16*off[i]-3.2*vel[i])*dt; off[i]+=vel[i]*dt; e+=Math.abs(off[i])+Math.abs(vel[i])}
+      for(let i=0;i<n;i++){dm.position.set(home[i*3]+off[i*3],home[i*3+1]+off[i*3+1],home[i*3+2]+off[i*3+2]);
+        dm.rotation.set(off[i*3]*.2,off[i*3+1]*.2,0);dm.scale.setScalar(.95);dm.updateMatrix();mesh.setMatrixAt(i,dm.matrix)}
+      mesh.instanceMatrix.needsUpdate=true;
+      if(e<.4){off.fill(0);vel.fill(0);moving=0;
+        for(let i=0;i<n;i++){dm.position.set(home[i*3],home[i*3+1],home[i*3+2]);dm.rotation.set(0,0,0);dm.scale.setScalar(.95);dm.updateMatrix();mesh.setMatrixAt(i,dm.matrix)}
+        mesh.instanceMatrix.needsUpdate=true}
+    }
+    orb.forEach(o=>{const a=o.a+t*.14;o.m.position.set(Math.cos(a)*15.5,Math.sin(t+o.a)*.6,Math.sin(a)*15.5);
+      o.m.rotation.set(t*.5+o.a,t*.7,0);o.l.position.copy(o.m.position).add(new T.Vector3(0,3.1,0))});
+    dust.rotation.y=t*.06; stars.rotation.y=t*.01+x*.1;
+    ember.intensity=2.4+Math.sin(t*3)*.3+Math.sin(t*7.3)*.12;
+    r.render(sc,cam);
+  }
+  function loop(now){if(vis) draw(now); requestAnimationFrame(loop)}
+  new ResizeObserver(resize).observe(host);
+  new IntersectionObserver(en=>{vis=en[0].isIntersecting}).observe(hero);
+  window.has3d=true; hero.classList.add("has3d"); resize();
+  if(still) draw(0); else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
